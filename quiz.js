@@ -8,8 +8,9 @@
  * Otázky jsou v samostatných souborech – každá stránka si načte své:
  *   quiz-bmi.js   = otázky o BMI (index.html)
  *   quiz-srdce.js = otázky o srdci a krevním oběhu (srdce.html)
- * Oba soubory vytvoří seznam se stejným jménem QUIZ_QUESTIONS,
- * proto se na jedné stránce nesmí načíst oba.
+ *   quiz-tep.js   = otázky o měření tepu (tep.html)
+ * Všechny soubory vytvoří seznam se stejným jménem QUIZ_QUESTIONS,
+ * proto se na jedné stránce smí načíst jen jeden z nich.
  *
  * Se stránkou pracuje až soubor quiz-page.js.
  */

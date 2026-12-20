@@ -4,8 +4,8 @@ Vzdělávací webová aplikace o lidském těle, zdraví a sportu.
 Ročníkový projekt – Vojta, Scio škola, 2026–2027. Postup je popsaný
 v [plánu projektu](docs/project-plan.md).
 
-Aplikace má zatím dva moduly. Mezi nimi se přepíná v hlavičce stránky
-(„BMI | Srdce a oběh“). Každý modul má tři části: Explorer – Theory – Knowledge Check.
+Aplikace má zatím tři moduly. Mezi nimi se přepíná v hlavičce stránky
+(„BMI | Srdce a oběh | Měření tepu“). Každý modul má tři části: Explorer – Theory – Knowledge Check.
 
 ## Modul 1: BMI Explorer (`index.html`)
 
@@ -23,8 +23,8 @@ Aplikace má zatím dva moduly. Mezi nimi se přepíná v hlavičce stránky
 
 ## Modul 2: Srdce a krevní oběh (`srdce.html`)
 
-První část lednového modulu Heart Rate Explorer: nejdřív teorie a vizualizace,
-měření tepu z Bluetooth měřiče přijde v další části.
+První část lednového modulu Heart Rate Explorer: teorie a vizualizace.
+Měření tepu je druhá část (modul 3).
 
 1. **Vizualizace** – animované srdce v řezu (4 dutiny, chlopně, cévy) a vedle něj
    schéma malého a velkého krevního oběhu s tečkami krve.
@@ -38,10 +38,33 @@ měření tepu z Bluetooth měřiče přijde v další části.
    objem (včetně tabulky tepu dětí a návodu, jak si tep změřit), omezení modelu.
 3. **Kvíz** – 10 otázek, funguje stejně jako kvíz o BMI.
 
+## Modul 3: Měření tepu (`tep.html`)
+
+Druhá část modulu Heart Rate Explorer.
+
+1. **Měření** – čtyři způsoby, všechny se zapisují do jednoho grafu:
+   - **Hodinky / hrudní pás přes Bluetooth** (Web Bluetooth, standardní služba
+     *Heart Rate*). Funguje v Chromu a Edgi na Androidu a počítači, ne na iPhonu.
+     U hodinek Garmin je potřeba zapnout „Vysílat srdeční tep“.
+   - **Kamera telefonu s bleskem** – prst na kameře, tep se počítá z nepatrných
+     změn jasu (fotopletysmografie, stejný princip jako u hodinek). Ukáže i křivku pulsu.
+   - **Ťukání** do tlačítka při každém nahmataném úderu.
+   - **Ukázka** – vymyšlený trénink (klid → rozcvička → běh → sprint → odpočinek), zrychleně.
+   - Ukáže tep, tepovou zónu (5 zón podle % maximálního tepu, maximum podle
+     220 − věk nebo 208 − 0,7 × věk), graf, nejnižší / průměrný / nejvyšší tep,
+     čas v zónách a záznam ke stažení jako CSV. Odkazem se dá otevřít animace srdce
+     přímo při naměřeném tepu.
+2. **Teorie** – 7 kapitol: způsoby měření, tep ze světla, jak hodinky posílají
+   tep (bajty zprávy), maximální tep, tepové zóny, tep při sportu, omezení měření.
+3. **Kvíz** – 10 otázek.
+
 ## Jak aplikaci spustit
 
-Stačí otevřít soubor `index.html` (nebo `srdce.html`) v prohlížeči (dvojklikem).
+Stačí otevřít soubor `index.html` (nebo `srdce.html`, `tep.html`) v prohlížeči (dvojklikem).
 Není potřeba nic instalovat ani spouštět žádný server.
+
+Výjimka: **Bluetooth a kamera** fungují jen na stránce otevřené přes `https://`
+(např. na GitHub Pages), ne ze souboru v počítači.
 
 ## Soubory
 
@@ -54,17 +77,22 @@ Není potřeba nic instalovat ani spouštět žádný server.
 | `script.js` | **Kalkulačka BMI na stránce**: přečte formulář, zavolá funkce z `bmi.js` a zobrazí výsledek |
 | `srdce.js` | **Výpočty pro srdce**: délka úderu a fází, ve které fázi srdce je, minutový objem, údery a litry za den. Nesahá na stránku. |
 | `srdce-page.js` | **Animace srdce na stránce**: zmenšuje dutiny, přepíná chlopně, posouvá tečky krve, obsluhuje posuvník a tlačítka |
+| `tep.html` | Stránka modulu Měření tepu: výběr měření, tep a zóna, graf, teorie, kvíz, zdroje |
+| `tep.js` | **Výpočty pro tep**: čtení zprávy z hodinek (bajty), tep z kamery (filtrování signálu, hledání vrcholů), tep z ťukání, maximální tep, zóny, statistika, CSV. Nesahá na stránku. |
+| `tep-page.js` | **Měření na stránce**: Bluetooth, kamera s bleskem, ťukání, ukázka, graf a statistika |
 | `quiz.js` | **Pravidla kvízu** (společná pro oba moduly): míchání odpovědí, vyhodnocení, skóre. Nesahá na stránku. |
-| `quiz-bmi.js`, `quiz-srdce.js` | **Otázky kvízu** – každá stránka si načte jen svůj soubor |
+| `quiz-bmi.js`, `quiz-srdce.js`, `quiz-tep.js` | **Otázky kvízu** – každá stránka si načte jen svůj soubor |
 | `quiz-page.js` | **Kvíz na stránce**: vykreslí otázky, reaguje na kliknutí, ukáže vysvětlení a výsledek |
 | `tests/bmi.test.js` | Automatické testy výpočtů BMI |
 | `tests/srdce.test.js` | Automatické testy výpočtů pro srdce |
-| `tests/quiz.test.js` | Automatické testy kvízu (obě sady otázek) |
+| `tests/tep.test.js` | Automatické testy výpočtů pro měření tepu (bez hodinek a kamery – s vyrobenými daty) |
+| `tests/quiz.test.js` | Automatické testy kvízu (všechny sady otázek) |
 | `docs/project-plan.md` | Plán celého projektu po měsících |
 | `docs/srdce-navrh.md` | Návrh modulu Srdce a oběh (co a proč jsme se rozhodli udělat) |
+| `docs/tep-navrh.md` | Rozhodnutí k modulu Měření tepu |
 
-Výpočty (`bmi.js`, `srdce.js`) jsou schválně oddělené od práce se stránkou
-(`script.js`, `srdce-page.js`). Stejně tak kvíz: pravidla jsou v `quiz.js`,
+Výpočty (`bmi.js`, `srdce.js`, `tep.js`) jsou schválně oddělené od práce se stránkou
+(`script.js`, `srdce-page.js`, `tep-page.js`). Stejně tak kvíz: pravidla jsou v `quiz.js`,
 otázky v `quiz-bmi.js` / `quiz-srdce.js` a práce se stránkou v `quiz-page.js`.
 Díky tomu jdou výpočty otestovat bez prohlížeče a každý soubor má jednu úlohu.
 
@@ -114,7 +142,10 @@ Testy kontrolují například:
   že fáze dají dohromady vždy celý úder, že při rychlém tepu se nejvíc zkrátí
   diastola, minutový objem (70 × 70 ml = 4,9 l), údery za den, kontrola tepu
   a české psaní čísel,
-- kvíz (obě sady otázek): každá otázka má 4 různé možnosti a právě jednu správnou,
+- tep: čtení zpráv z hodinek (tep v 1 i 2 bajtech, kontakt s kůží, energie, RR intervaly),
+  maximální tep a zóny, statistika a čas v zónách, CSV, tep z ťukání (i s vynechaným
+  ťuknutím) a tep z kamery – z vyrobeného zašuměného pulsu 55, 72, 100 a 150 tepů,
+- kvíz (všechny sady otázek): každá otázka má 4 různé možnosti a právě jednu správnou,
   odkazy vedou na existující kapitoly na správné stránce, početní otázky souhlasí
   s výpočty, míchání nemění správné odpovědi a skóre se počítá správně.
 
