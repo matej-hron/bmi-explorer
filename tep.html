@@ -109,6 +109,18 @@
                 <button type="button" id="bt-disconnect" class="button button-secondary" hidden>Odpojit</button>
               </div>
               <p id="bt-status" class="source-status" role="status"></p>
+              <!-- Co přesně hodinky posílají: ukáže se po první zprávě (vyplní tep-page.js) -->
+              <details id="bt-raw" class="raw-box" hidden>
+                <summary>Co přesně hodinky posílají</summary>
+                <p class="small">Poslední zpráva – každé políčko je jeden bajt (číslo 0–255):</p>
+                <div id="raw-bytes" class="bytes"></div>
+                <p class="small">První bajt (příznaky) zapsaný v bitech: <code id="raw-bits"></code>
+                  (bit 0 je vpravo)</p>
+                <ul id="raw-flags" class="raw-flags"></ul>
+                <p id="raw-summary" class="small"></p>
+                <p class="small">Víc o tom, jak zpráva vypadá, je v kapitole
+                  <a href="#bluetooth">Jak hodinky posílají tep</a>.</p>
+              </details>
               <p id="bt-unsupported" class="note note-warning" hidden>
                 Tento prohlížeč neumí Bluetooth. Použijte <strong>Chrome</strong> nebo <strong>Edge</strong>
                 na Androidu nebo na počítači. Na iPhonu a iPadu to nejde v žádném prohlížeči

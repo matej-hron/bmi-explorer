@@ -1752,6 +1752,46 @@ code {
   color: var(--error);
 }
 
+/* Co přesně hodinky posílají */
+.raw-box {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+
+.raw-box summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.raw-box .bytes {
+  flex-wrap: wrap;
+}
+
+.raw-box .byte {
+  min-width: 72px;
+  background: var(--surface);
+}
+
+.raw-box .byte-hr {
+  background: var(--red-soft);
+}
+
+.raw-flags {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+  font-size: 0.9rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--muted);
+}
+
+.raw-flags li.is-on {
+  color: var(--text);
+  font-weight: 700;
+}
+
 /* Kamera: rada pro telefony s bleskem dál od kamery a výběr kamery */
 .camera-tip {
   background: var(--bg);

@@ -376,6 +376,9 @@ const bt = {
   status: $("bt-status"),
   device: null,
   connected: false, // jsme připojeni a zprávy s tepem zapisujeme
+  messages: 0, // kolik zpráv přišlo od připojení
+  firstMessageAt: 0, // kdy přišla první (ms)
+  rrSeen: 0, // kolik zpráv obsahovalo RR intervaly
 };
 
 function btStatus(text) {
@@ -403,6 +406,8 @@ async function connectBluetooth() {
     characteristic.addEventListener("characteristicvaluechanged", onHeartRateMessage);
     await characteristic.startNotifications();
     bt.connected = true;
+    bt.messages = 0;
+    bt.rrSeen = 0;
 
     btStatus(`Připojeno: ${device.name || "zařízení"}. Čekám na první tep…`);
     bt.connect.hidden = true;
@@ -430,6 +435,7 @@ function onHeartRateMessage(event) {
   const view = event.target.value; // DataView = "okno" do bajtů zprávy
   const bytes = new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
   const message = parseHeartRateMeasurement(bytes);
+  showRawMessage(bytes, message);
 
   if (message.contact === false) {
     btStatus("Senzor se nedotýká kůže – utáhněte řemínek nebo navlhčete pás.");
@@ -438,6 +444,58 @@ function onHeartRateMessage(event) {
   if (message.bpm === 0) return; // hodinky ještě tep nenašly
   btStatus(`Připojeno: ${bt.device?.name || "zařízení"}. Přijímám tep.`);
   addReading(message.bpm);
+}
+
+/**
+ * Ukáže, co přesně hodinky poslaly: bajty, příznaky v bitech a co z nich
+ * program vyčetl. Jen pro zvědavce – na měření to nemá vliv.
+ */
+function showRawMessage(bytes, message) {
+  const now = performance.now();
+  if (bt.messages === 0) bt.firstMessageAt = now;
+  bt.messages += 1;
+  if (message.rrIntervals.length > 0) bt.rrSeen += 1;
+
+  $("bt-raw").hidden = false;
+
+  const labels = labelBytes(bytes);
+  $("raw-bytes").replaceChildren(
+    ...Array.from(bytes).map((value, i) => {
+      const box = document.createElement("div");
+      box.className = "byte" + (labels[i] === "tep" || labels[i].startsWith("tep ") ? " byte-hr" : "");
+      box.innerHTML = '<span class="byte-value"></span><span class="byte-name"></span>';
+      box.firstChild.textContent = value;
+      box.lastChild.textContent = labels[i];
+      return box;
+    })
+  );
+
+  $("raw-bits").textContent = toBits(bytes[0]);
+  $("raw-flags").replaceChildren(
+    ...describeFlags(bytes[0]).map((flag) => {
+      const item = document.createElement("li");
+      item.textContent = `bit ${flag.bit} = ${flag.on ? 1 : 0}: ${flag.text}`;
+      item.classList.toggle("is-on", flag.on);
+      return item;
+    })
+  );
+
+  const seconds = (now - bt.firstMessageAt) / 1000;
+  const every = bt.messages > 1 ? seconds / (bt.messages - 1) : null;
+  const parts = [
+    `Tep: ${message.bpm}.`,
+    message.contact === null ? "Dotyk s kůží: hodinky nehlásí." : `Dotyk s kůží: ${message.contact ? "ano" : "ne"}.`,
+    message.energy === null ? "" : `Energie: ${message.energy} kJ.`,
+    message.rrIntervals.length ? `RR intervaly: ${message.rrIntervals.join(", ")} ms.` : "",
+    `Zpráv od připojení: ${bt.messages}` + (every ? `, přibližně jedna za ${formatNumberCs(every)} s.` : "."),
+    `RR intervaly přišly v ${bt.rrSeen} z ${bt.messages} zpráv.`,
+  ];
+  $("raw-summary").textContent = parts.filter(Boolean).join(" ");
+}
+
+/** Číslo s jedním desetinným místem a desetinnou čárkou. */
+function formatNumberCs(value) {
+  return value.toFixed(1).replace(".", ",");
 }
 
 function onBluetoothDisconnected() {

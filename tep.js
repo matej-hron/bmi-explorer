@@ -103,6 +103,49 @@ function parseHeartRateMeasurement(bytes) {
   };
 }
 
+/**
+ * Číslo jako 8 bitů (nul a jedniček), např. 22 → "00010110".
+ * Bit 0 je úplně vpravo.
+ */
+function toBits(byte) {
+  return byte.toString(2).padStart(8, "0");
+}
+
+/**
+ * Co znamenají jednotlivé bity prvního bajtu zprávy ("příznaky").
+ * Vrátí pole { bit, on, text } pro bity 0–4 (bity 5–7 se nepoužívají).
+ */
+function describeFlags(flags) {
+  const bit = (n) => (flags & (1 << n)) !== 0;
+  return [
+    { bit: 0, on: bit(0), text: bit(0) ? "tep je ve 2 bajtech" : "tep je v 1 bajtu" },
+    { bit: 1, on: bit(1), text: bit(1) ? "senzor se dotýká kůže" : "dotyk s kůží nehlásí" },
+    { bit: 2, on: bit(2), text: bit(2) ? "senzor umí poznat dotyk s kůží" : "senzor dotyk s kůží nepozná" },
+    { bit: 3, on: bit(3), text: bit(3) ? "ve zprávě je spotřebovaná energie" : "energie ve zprávě není" },
+    { bit: 4, on: bit(4), text: bit(4) ? "ve zprávě jsou RR intervaly" : "RR intervaly ve zprávě nejsou" },
+  ];
+}
+
+/**
+ * Popisky k jednotlivým bajtům zprávy – co který bajt znamená.
+ * Např. [22, 72, 0, 4] → ["příznaky", "tep", "RR 1 (dolní)", "RR 1 (horní)"].
+ */
+function labelBytes(bytes) {
+  const data = Array.from(bytes);
+  const flags = data[0];
+  const labels = ["příznaky"];
+  if (flags & 0b1) labels.push("tep (dolní)", "tep (horní)");
+  else labels.push("tep");
+  if (flags & 0b1000) labels.push("energie (dolní)", "energie (horní)");
+  let rr = 1;
+  while (labels.length < data.length) {
+    labels.push(flags & 0b10000 ? `RR ${rr} (dolní)` : "?");
+    if (labels.length < data.length) labels.push(flags & 0b10000 ? `RR ${rr} (horní)` : "?");
+    rr++;
+  }
+  return labels.slice(0, data.length);
+}
+
 // ---------- Maximální tep a zóny ----------
 
 /**
