@@ -82,13 +82,28 @@
             <div class="source-panel" data-panel="bluetooth">
               <h3>Hodinky nebo hrudní pás (Bluetooth)</h3>
               <ol class="hr-steps">
-                <li>Na hodinkách zapněte <strong>vysílání tepu</strong>.
-                  U hodinek Garmin: podržte tlačítko <strong>UP</strong> a v nabídce srdečního tepu
-                  zvolte <strong>Vysílat srdeční tep</strong> (anglicky <em>Broadcast Heart Rate</em>).
-                  Hrudní pás stačí nasadit – vysílá sám.</li>
-                <li>Na telefonu zapněte Bluetooth.</li>
-                <li>Klikněte na <strong>Připojit</strong> a v seznamu vyberte své hodinky nebo pás.</li>
+                <li>Na hodinkách zapněte <strong>vysílání tepu</strong> (u hrudního pásu stačí
+                  ho nasadit – vysílá sám).</li>
+                <li>Na telefonu zapněte <strong>Bluetooth</strong> a <strong>polohu</strong>
+                  (Android ji pro hledání zařízení vyžaduje).</li>
+                <li>Klikněte na <strong>Připojit</strong>, v okně vyberte hodinky nebo pás
+                  a potvrďte <strong>Pair</strong> (Spárovat).</li>
               </ol>
+              <div class="camera-tip">
+                <p class="camera-tip-title">Hodinky Garmin (vyzkoušeno na Forerunner 55)</p>
+                <ol>
+                  <li>Tlačítky UP / DOWN přejděte na obrazovku s <strong>tepem</strong> (srdíčko a graf).</li>
+                  <li><strong>Podržte UP</strong> (prostřední tlačítko vlevo) a zvolte
+                    <strong>Možnosti → Vysílat srdeční tep</strong> (<em>Options → Broadcast Heart Rate</em>).</li>
+                  <li>Objeví se srdíčko s anténkou a pod tepem nápis <strong>„Off“</strong>.
+                    Stiskněte <strong>START</strong> – teprve teď hodinky opravdu vysílají.</li>
+                  <li>Nechte hodinky na této obrazovce a na stránce klikněte na <strong>Připojit</strong>.</li>
+                </ol>
+                <p class="small">
+                  Spárování s aplikací Garmin Connect nevadí, ale nestačí – Connect tep webu
+                  nepředává. Po měření vysílání vypněte tlačítkem BACK, víc vybíjí baterii.
+                </p>
+              </div>
               <div class="source-actions">
                 <button type="button" id="bt-connect" class="button">Připojit</button>
                 <button type="button" id="bt-disconnect" class="button button-secondary" hidden>Odpojit</button>
