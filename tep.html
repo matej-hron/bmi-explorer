@@ -106,15 +106,31 @@
               <h3>Kamera telefonu</h3>
               <ol class="hr-steps">
                 <li>Klikněte na <strong>Spustit kameru</strong> a povolte ji.</li>
-                <li>Bříško ukazováčku <strong>lehce</strong> přiložte na zadní kameru tak,
-                  aby zakrylo i blesk. Netlačte – zmáčknutý prst krev nepustí.</li>
+                <li>Prst <strong>lehce</strong> přiložte na zadní kameru tak, aby zakryl
+                  objektiv <strong>i blesk</strong>. Netlačte – zmáčknutý prst krev nepustí.</li>
                 <li>Seďte v klidu a nehýbejte se. Za 5–10 sekund se ukáže tep.</li>
               </ol>
+              <div class="camera-tip">
+                <p class="camera-tip-title">Blesk je daleko od kamery? (např. Google Pixel)</p>
+                <ul>
+                  <li><strong>Položte prst naplocho podél lišty fotoaparátu</strong>, aby zakryl
+                    objektiv i blesk zároveň. Světlo z blesku se v prstu rozptýlí a dojde
+                    i ke kameře – stejně měří hodinky, které svítí vedle senzoru.</li>
+                  <li>Nebo jen zakryjte objektiv a <strong>posviťte si zezadu na prst</strong>
+                    lampou nebo ho dejte proti oknu.</li>
+                  <li>Telefon má víc kamer: když se nic neděje, zkuste po spuštění vybrat
+                    jinou kameru v nabídce níže. Prst musí ležet na té, která měří.</li>
+                </ul>
+              </div>
               <div class="source-actions">
                 <button type="button" id="cam-start" class="button">Spustit kameru</button>
                 <button type="button" id="cam-stop" class="button button-secondary" hidden>Zastavit</button>
               </div>
               <p id="cam-status" class="source-status" role="status"></p>
+              <div class="field camera-choice" id="cam-choice" hidden>
+                <label for="cam-select">Která kamera měří</label>
+                <select id="cam-select" class="select"></select>
+              </div>
               <div class="ppg-box" id="ppg-box" hidden>
                 <video id="cam-video" class="cam-video" playsinline muted aria-hidden="true"></video>
                 <div class="ppg-chart-wrap">
@@ -124,6 +140,7 @@
                 </div>
               </div>
               <p class="small">
+                Kolečko vlevo je náhled z kamery: když prst leží dobře, je celé červené.
                 Pokud se nerozsvítí blesk, některé telefony ho pro web nepovolí. Zkuste měřit
                 u okna nebo pod lampou – světlo musí prst prosvítit.
               </p>
