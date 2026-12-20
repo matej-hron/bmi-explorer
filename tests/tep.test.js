@@ -16,7 +16,7 @@ const vm = require("node:vm");
 const code = fs.readFileSync(path.join(__dirname, "..", "tep.js"), "utf8");
 const hr = vm.runInNewContext(
   code +
-    "\n({ ZONES, parseHeartRateMeasurement, estimateMaxHeartRate, estimateMaxHeartRateClassic," +
+    "\n({ ZONES, parseHeartRateMeasurement, toBits, describeFlags, labelBytes, estimateMaxHeartRate, estimateMaxHeartRateClassic," +
     " validateAge, getZoneBounds, getZone, getPercentOfMax, getStats, getTimeInZones, toCsv," +
     " median, bpmFromTaps, resample, estimateBpmFromPpg, isFingerOnCamera, formatDuration })"
 );
@@ -56,6 +56,26 @@ test("Bluetooth: energie a RR intervaly (jako hrudní pás)", () => {
 
 test("Bluetooth: příliš krátká zpráva je chyba", () => {
   assert.throws(() => hr.parseHeartRateMeasurement([0x00]));
+});
+
+test("Bluetooth: příznaky jako bity a jejich význam", () => {
+  assert.equal(hr.toBits(22), "00010110");
+  assert.equal(hr.toBits(0), "00000000");
+  const flags = hr.describeFlags(0b10110); // kontakt umí + je, RR intervaly
+  assert.deepEqual(
+    [...flags.map((f) => f.on)],
+    [false, true, true, false, true]
+  );
+  assert.equal(flags[0].text, "tep je v 1 bajtu");
+});
+
+test("Bluetooth: popisky bajtů zprávy", () => {
+  assert.deepEqual([...hr.labelBytes([0, 72])], ["příznaky", "tep"]);
+  assert.deepEqual([...hr.labelBytes([0b10000, 65, 0, 4])], ["příznaky", "tep", "RR 1 (dolní)", "RR 1 (horní)"]);
+  assert.deepEqual(
+    [...hr.labelBytes([0b01001, 1, 1, 44, 1])],
+    ["příznaky", "tep (dolní)", "tep (horní)", "energie (dolní)", "energie (horní)"]
+  );
 });
 
 // ---------- Maximální tep a zóny ----------
