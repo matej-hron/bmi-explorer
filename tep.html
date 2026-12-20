@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Měření tepu – hodinky, kamera telefonu a tepové zóny</title>
+  <meta name="description" content="Změřte si tep hodinkami přes Bluetooth nebo kamerou telefonu, sledujte ho v reálném čase a zjistěte, ve které tepové zóně právě jste.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ============ HLAVIČKA A NAVIGACE ============
+       Horní řádek (logo a přepínač modulů) je stejný na všech stránkách.
+       Když ho tady změníte, upravte ho i v index.html a srdce.html.
+       Spodní řádek jsou odkazy na části TÉTO stránky. -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html">Health &amp; Fitness <span>Explorer</span></a>
+      <nav aria-label="Moduly">
+        <ul class="module-nav">
+          <li><a href="index.html">BMI</a></li>
+          <li><a href="srdce.html">Srdce a oběh</a></li>
+          <li><a href="tep.html" aria-current="page">Měření tepu</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="header-sections">
+      <nav class="container" aria-label="Části stránky">
+        <ul class="main-nav">
+          <li><a href="#mereni">Měření</a></li>
+          <li><a href="#teorie">Teorie</a></li>
+          <li><a href="#kviz">Kvíz</a></li>
+          <li><a href="#zdroje">Zdroje</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ ÚVOD ============ -->
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Měření tepu</p>
+        <h1>Kolik ti bije srdce právě teď?</h1>
+        <p class="lead">
+          Změřte si tep hodinkami, kamerou telefonu nebo ťukáním do tlačítka.
+          Uvidíte ho v grafu a zjistíte, ve které tepové zóně jste.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ SEKCE A: MĚŘENÍ ============ -->
+    <section id="mereni" class="section" aria-labelledby="measure-title">
+      <div class="container">
+        <h2 id="measure-title">Změřte si tep</h2>
+        <p class="section-intro">
+          Vyberte, čím budete měřit. Všechna měření se zapisují do jednoho grafu,
+          takže je můžete i porovnat. Nic se nikam neposílá – data zůstávají jen ve vašem prohlížeči.
+        </p>
+
+        <div class="hr-layout">
+
+          <!-- Levý sloupec: výběr měření a jeho ovládání -->
+          <div class="card hr-source-card">
+            <div id="source-picker" class="source-picker" role="group" aria-label="Čím měřit">
+              <button type="button" class="source-button" data-source="bluetooth" aria-pressed="true">
+                <span class="source-icon" aria-hidden="true">⌚</span> Hodinky / pás
+              </button>
+              <button type="button" class="source-button" data-source="camera" aria-pressed="false">
+                <span class="source-icon" aria-hidden="true">📷</span> Kamera
+              </button>
+              <button type="button" class="source-button" data-source="tap" aria-pressed="false">
+                <span class="source-icon" aria-hidden="true">👆</span> Ťukání
+              </button>
+              <button type="button" class="source-button" data-source="demo" aria-pressed="false">
+                <span class="source-icon" aria-hidden="true">🎲</span> Ukázka
+              </button>
+            </div>
+
+            <!-- 1) Bluetooth: hodinky nebo hrudní pás -->
+            <div class="source-panel" data-panel="bluetooth">
+              <h3>Hodinky nebo hrudní pás (Bluetooth)</h3>
+              <ol class="hr-steps">
+                <li>Na hodinkách zapněte <strong>vysílání tepu</strong>.
+                  U hodinek Garmin: podržte tlačítko <strong>UP</strong> a v nabídce srdečního tepu
+                  zvolte <strong>Vysílat srdeční tep</strong> (anglicky <em>Broadcast Heart Rate</em>).
+                  Hrudní pás stačí nasadit – vysílá sám.</li>
+                <li>Na telefonu zapněte Bluetooth.</li>
+                <li>Klikněte na <strong>Připojit</strong> a v seznamu vyberte své hodinky nebo pás.</li>
+              </ol>
+              <div class="source-actions">
+                <button type="button" id="bt-connect" class="button">Připojit</button>
+                <button type="button" id="bt-disconnect" class="button button-secondary" hidden>Odpojit</button>
+              </div>
+              <p id="bt-status" class="source-status" role="status"></p>
+              <p id="bt-unsupported" class="note note-warning" hidden>
+                Tento prohlížeč neumí Bluetooth. Použijte <strong>Chrome</strong> nebo <strong>Edge</strong>
+                na Androidu nebo na počítači. Na iPhonu a iPadu to nejde v žádném prohlížeči
+                (jen ve speciální aplikaci, např. Bluefy). Zkuste zatím měření kamerou nebo ťukáním.
+              </p>
+            </div>
+
+            <!-- 2) Kamera telefonu s bleskem -->
+            <div class="source-panel" data-panel="camera" hidden>
+              <h3>Kamera telefonu</h3>
+              <ol class="hr-steps">
+                <li>Klikněte na <strong>Spustit kameru</strong> a povolte ji.</li>
+                <li>Bříško ukazováčku <strong>lehce</strong> přiložte na zadní kameru tak,
+                  aby zakrylo i blesk. Netlačte – zmáčknutý prst krev nepustí.</li>
+                <li>Seďte v klidu a nehýbejte se. Za 5–10 sekund se ukáže tep.</li>
+              </ol>
+              <div class="source-actions">
+                <button type="button" id="cam-start" class="button">Spustit kameru</button>
+                <button type="button" id="cam-stop" class="button button-secondary" hidden>Zastavit</button>
+              </div>
+              <p id="cam-status" class="source-status" role="status"></p>
+              <div class="ppg-box" id="ppg-box" hidden>
+                <video id="cam-video" class="cam-video" playsinline muted aria-hidden="true"></video>
+                <div class="ppg-chart-wrap">
+                  <p class="ppg-title">Puls ve světle (fotopletysmogram)</p>
+                  <canvas id="ppg-canvas" class="ppg-canvas" aria-hidden="true"></canvas>
+                  <p class="small">Každý kopeček = jeden úder srdce. Tečky jsou údery, které program našel.</p>
+                </div>
+              </div>
+              <p class="small">
+                Pokud se nerozsvítí blesk, některé telefony ho pro web nepovolí. Zkuste měřit
+                u okna nebo pod lampou – světlo musí prst prosvítit.
+              </p>
+            </div>
+
+            <!-- 3) Ťukání do tlačítka -->
+            <div class="source-panel" data-panel="tap" hidden>
+              <h3>Ťukání do tlačítka</h3>
+              <p>
+                Nahmatejte si tep na zápěstí (pod palcem) nebo na krku a při
+                <strong>každém úderu</strong> ťukněte do velkého tlačítka. Po pěti ťuknutích
+                se ukáže tep.
+              </p>
+              <button type="button" id="tap-button" class="tap-button">
+                <span aria-hidden="true">♥</span>
+                <span id="tap-label">Ťukni při každém úderu</span>
+              </button>
+              <p id="tap-status" class="source-status" role="status"></p>
+            </div>
+
+            <!-- 4) Ukázka: vymyšlený trénink -->
+            <div class="source-panel" data-panel="demo" hidden>
+              <h3>Ukázka bez měření</h3>
+              <p>
+                Nemáte hodinky po ruce? Ukázka přehraje <strong>vymyšlený trénink</strong>
+                zrychleně: klid, rozcvička, běh, sprint a odpočinek. Uvidíte, jak se tep mění
+                a jak putuje zónami.
+              </p>
+              <div class="source-actions">
+                <button type="button" id="demo-start" class="button">Spustit ukázku</button>
+                <button type="button" id="demo-stop" class="button button-secondary" hidden>Zastavit</button>
+              </div>
+              <p id="demo-status" class="source-status" role="status"></p>
+            </div>
+          </div>
+
+          <!-- Pravý sloupec: aktuální tep a zóna -->
+          <div class="card hr-live">
+            <p class="result-label">Tep právě teď</p>
+            <div class="hr-now">
+              <span id="hr-heart" class="hr-heart" aria-hidden="true">♥</span>
+              <span id="hr-value" class="hr-value">–</span>
+              <span class="unit-text">tepů za minutu</span>
+            </div>
+            <p id="hr-zone" class="hr-zone">Zatím neměříme.</p>
+
+            <!-- Pruh se zónami a značkou aktuálního tepu -->
+            <div class="zone-bar" aria-hidden="true">
+              <div id="zone-bar-segments" class="zone-bar-segments"></div>
+              <div id="zone-marker" class="zone-marker" hidden></div>
+            </div>
+            <div id="zone-bar-labels" class="zone-bar-labels" aria-hidden="true"></div>
+
+            <div class="age-row">
+              <div class="field">
+                <label for="age">Věk</label>
+                <div class="input-with-unit">
+                  <input type="text" id="age" inputmode="numeric" autocomplete="off" value="14"
+                         aria-describedby="age-error">
+                  <span class="unit">let</span>
+                </div>
+                <p id="age-error" class="field-error" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="max-method">Maximální tep</label>
+                <select id="max-method" class="select">
+                  <option value="classic">220 − věk</option>
+                  <option value="tanaka">208 − 0,7 × věk</option>
+                </select>
+              </div>
+            </div>
+            <p class="small">
+              Odhad maximálního tepu: <strong id="max-hr">206</strong> tepů za minutu.
+              Vzorec 220 − věk používají i hodinky Garmin, 208 − 0,7 × věk je pro dospělé přesnější.
+              Proč je to jen odhad, vysvětluje kapitola <a href="#max-tep">Maximální tep</a>.
+            </p>
+            <p class="small">
+              <a id="heart-link" href="srdce.html">Podívat se, jak srdce pracuje při tomto tepu →</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- Záznam měření: graf a statistika -->
+        <div class="card hr-record">
+          <div class="record-head">
+            <h3>Záznam měření</h3>
+            <div class="record-actions">
+              <button type="button" id="record-reset" class="button button-secondary">Nové měření</button>
+              <button type="button" id="record-download" class="button button-secondary">Stáhnout CSV</button>
+            </div>
+          </div>
+          <canvas id="hr-chart" class="hr-chart" role="img"
+                  aria-label="Graf tepu v čase. Barevné pruhy v pozadí jsou tepové zóny."></canvas>
+          <p id="chart-empty" class="small chart-empty">Graf se začne kreslit, jakmile přijde první údaj o tepu.</p>
+
+          <dl class="hr-stats">
+            <div><dt>Doba měření</dt><dd id="stat-duration">0:00</dd></div>
+            <div><dt>Nejnižší</dt><dd id="stat-min">–</dd></div>
+            <div><dt>Průměr</dt><dd id="stat-avg">–</dd></div>
+            <div><dt>Nejvyšší</dt><dd id="stat-max">–</dd></div>
+          </dl>
+
+          <h4 class="zones-title">Čas v zónách</h4>
+          <ul id="zone-times" class="zone-times"></ul>
+        </div>
+
+        <noscript>
+          <p class="card">Měření potřebuje zapnutý JavaScript. Teorie níže funguje i bez něj.</p>
+        </noscript>
+      </div>
+    </section>
+
+    <!-- ============ SEKCE B: TEORIE ============ -->
+    <section id="teorie" class="section section-alt" aria-labelledby="theory-title">
+      <div class="container">
+        <h2 id="theory-title">Teorie: jak se měří tep</h2>
+
+        <nav aria-label="Kapitoly teorie">
+          <ol class="chapters">
+            <li><a href="#zpusoby">Čtyři způsoby měření</a></li>
+            <li><a href="#svetlo">Tep ze světla</a></li>
+            <li><a href="#bluetooth">Jak hodinky posílají tep</a></li>
+            <li><a href="#max-tep">Maximální tep</a></li>
+            <li><a href="#zony">Tepové zóny</a></li>
+            <li><a href="#sport">Tep při sportu</a></li>
+            <li><a href="#omezeni">Omezení měření</a></li>
+          </ol>
+        </nav>
+
+        <!-- 1. Způsoby měření -->
+        <article id="zpusoby" class="card article">
+          <h3><span class="chapter-number">1</span> Čtyři způsoby, jak změřit tep</h3>
+          <p>
+            <strong>Tep</strong> (srdeční frekvence) je počet úderů srdce za minutu.
+            Při každém úderu vystříkne do tepen dávka krve. To se dá poznat několika způsoby:
+          </p>
+          <ul>
+            <li><strong>Prsty na zápěstí nebo krku.</strong> Cítíme, jak se tepna při každém
+              úderu roztáhne. Počítáme údery 30 sekund a vynásobíme dvěma
+              <a class="cite" href="#zdroj-1">[1]</a>. Přesně tohle dělá i naše „Ťukání“,
+              jen počítání za vás udělá program.</li>
+            <li><strong>Elektricky (EKG a hrudní pás).</strong> Srdce řídí elektrický signál
+              ze sinusového uzlu <a class="cite" href="#zdroj-1">[1]</a>. Elektrody na kůži
+              ho zachytí. Hrudní pás je vlastně malé EKG – proto je nejpřesnější.</li>
+            <li><strong>Světlem (hodinky).</strong> Hodinky svítí zelenými diodami do kůže
+              a měří, kolik světla se vrátí. Víc krve = víc pohlceného světla
+              <a class="cite" href="#zdroj-6">[6]</a>.</li>
+            <li><strong>Kamerou telefonu.</strong> Stejný princip jako hodinky: blesk
+              prosvítí prst a kamera sleduje, jak se jeho jas mění.</li>
+          </ul>
+        </article>
+
+        <!-- 2. Tep ze světla -->
+        <article id="svetlo" class="card article">
+          <h3><span class="chapter-number">2</span> Jak se dá tep „vidět“ ve světle</h3>
+          <p>
+            Metoda se jmenuje <strong>fotopletysmografie</strong> (zkratka PPG – „foto“ = světlo,
+            „pletysmografie“ = měření změn objemu). Krev pohlcuje světlo víc než ostatní tkáň
+            <a class="cite" href="#zdroj-6">[6]</a>. Při každém úderu do prstu přiteče trochu
+            víc krve, ta pohltí trochu víc světla – a prst nepatrně <strong>ztmavne</strong>.
+            Pak krev odteče a prst se zase rozjasní.
+          </p>
+          <p>
+            Změna je opravdu malá – zlomek procenta jasu, očima ji nepoznáte. Počítač ale
+            ze záznamu jasu (třeba 30 snímků za sekundu) udělá křivku, na které jsou údery
+            jako pravidelné kopečky. Náš program postupuje takhle:
+          </p>
+          <ol>
+            <li>Z každého snímku kamery spočítá <strong>průměrný jas červené barvy</strong>.</li>
+            <li><strong>Odečte pomalé změny</strong> (prst se posune, změní se světlo)
+              – zbude jen rychlé „kmitání“ od srdce.</li>
+            <li><strong>Vyhladí šum</strong> klouzavým průměrem.</li>
+            <li><strong>Najde vrcholy</strong> (údery) a změří čas mezi nimi. Tep = 60 ÷ čas mezi údery.
+              Bere se <em>medián</em> (prostřední hodnota), takže jeden chybný údaj výsledek nerozhodí.</li>
+          </ol>
+          <div class="formula formula-text" role="note">
+            <p class="formula-main">tep = 60 ÷ čas mezi dvěma údery (v sekundách)</p>
+            <p class="formula-example">Příklad: údery jdou po 0,8 s → 60 ÷ 0,8 = <strong>75 tepů za minutu</strong>.</p>
+          </div>
+          <p>
+            Proč musí svítit <strong>blesk</strong>? Bez světla by byl prst na kameře úplně
+            tmavý a nebylo by co měřit. A proč <strong>červená</strong>? Červené světlo
+            projde prstem nejlépe – proto, když si posvítíte baterkou přes prst, prst
+            prosvítá červeně.
+          </p>
+        </article>
+
+        <!-- 3. Bluetooth -->
+        <article id="bluetooth" class="card article">
+          <h3><span class="chapter-number">3</span> Jak hodinky posílají tep do telefonu</h3>
+          <p>
+            Hodinky a hrudní pásy používají <strong>Bluetooth Low Energy</strong> a takzvanou
+            <strong>službu Heart Rate</strong>. Je to společná „řeč“, na které se výrobci
+            dohodli <a class="cite" href="#zdroj-7">[7]</a>. Díky tomu naše stránka umí číst
+            tep z hodinek Garmin, Polar i z pásu Decathlon – a nemusí znát každý zvlášť.
+          </p>
+          <p>
+            Webová stránka se k Bluetooth připojí přes <strong>Web Bluetooth</strong>.
+            Ten umí Chrome a Edge, Safari na iPhonu ne <a class="cite" href="#zdroj-8">[8]</a>.
+            Hodinky pak asi jednou za sekundu pošlou krátkou zprávu – pár čísel od 0 do 255
+            (bajtů):
+          </p>
+          <div class="bytes" role="img" aria-label="Zpráva z hodinek: bajty 0 a 72. První bajt jsou příznaky, druhý je tep 72.">
+            <div class="byte"><span class="byte-value">0</span><span class="byte-name">příznaky</span></div>
+            <div class="byte byte-hr"><span class="byte-value">72</span><span class="byte-name">tep</span></div>
+          </div>
+          <ul>
+            <li><strong>První bajt</strong> jsou „příznaky“: jednotlivé bity (nuly a jedničky)
+              říkají, co ve zprávě je. Například bit 0 říká, jestli je tep v jednom bajtu
+              (do 255), nebo ve dvou.</li>
+            <li><strong>Druhý bajt</strong> je samotný tep – tady 72 tepů za minutu.</li>
+            <li>Hrudní pásy navíc posílají <strong>RR intervaly</strong>: přesné časy mezi
+              údery v 1/1024 sekundy <a class="cite" href="#zdroj-7">[7]</a>.</li>
+          </ul>
+          <p class="small">
+            Program, který zprávu čte, je ve funkci <code>parseHeartRateMeasurement</code>
+            v souboru <code>tep.js</code> a automatické testy ho kontrolují i bez hodinek.
+          </p>
+        </article>
+
+        <!-- 4. Maximální tep -->
+        <article id="max-tep" class="card article">
+          <h3><span class="chapter-number">4</span> Maximální tep: odhad, ne zákon</h3>
+          <p>
+            <strong>Maximální tep</strong> je nejvyšší tep, kterého srdce dosáhne při úplném
+            vyčerpání. Změřit ho je náročné a pro děti to není vhodné. Proto se odhaduje
+            podle věku – s věkem klesá.
+          </p>
+          <div class="two-columns">
+            <div class="box">
+              <p class="box-title">220 − věk</p>
+              <p>Nejznámější vzorec. Používá ho Americká kardiologická asociace
+                <a class="cite" href="#zdroj-2">[2]</a> a v základním nastavení
+                i hodinky Garmin <a class="cite" href="#zdroj-9">[9]</a>.</p>
+              <p><strong>14 let → 220 − 14 = 206</strong></p>
+            </div>
+            <div class="box">
+              <p class="box-title">208 − 0,7 × věk</p>
+              <p>Vzorec z velké studie, která shrnula 351 výzkumů s víc než
+                18 000 lidmi <a class="cite" href="#zdroj-4">[4]</a>. Pro dospělé je přesnější.</p>
+              <p><strong>14 let → 208 − 9,8 ≈ 198</strong></p>
+            </div>
+          </div>
+          <p>
+            Pozor: oba vzorce dávají <strong>průměr</strong>. Dva lidé stejného věku se mohou
+            lišit i o 10–20 tepů <a class="cite" href="#zdroj-4">[4]</a>. Proto si vyberte vzorec
+            v měření nahoře a berte zóny jako vodítko, ne jako přesnou hranici.
+          </p>
+        </article>
+
+        <!-- 5. Zóny -->
+        <article id="zony" class="card article">
+          <h3><span class="chapter-number">5</span> Tepové zóny</h3>
+          <p>
+            Sportovní hodinky dělí tep do <strong>pěti zón</strong> podle toho, kolik procent
+            maximálního tepu to je <a class="cite" href="#zdroj-9">[9]</a>:
+          </p>
+          <div class="table-wrap">
+            <table class="category-table zones-table">
+              <thead>
+                <tr><th scope="col">Zóna</th><th scope="col">% maxima</th><th scope="col">Pro 14 let (max 206)</th></tr>
+              </thead>
+              <tbody id="zones-table-body">
+                <!-- Řádky doplní tep-page.js podle ZONES v tep.js; tohle je jen pro případ bez JavaScriptu -->
+                <tr><td>1 – velmi lehká<span class="zone-desc">Rozcvička, procházka</span></td><td>50–60 %</td><td>103–124</td></tr>
+                <tr><td>2 – lehká<span class="zone-desc">Dá se mluvit celými větami</span></td><td>60–70 %</td><td>124–144</td></tr>
+                <tr><td>3 – střední<span class="zone-desc">Mluví se už hůř</span></td><td>70–80 %</td><td>144–165</td></tr>
+                <tr><td>4 – těžká<span class="zone-desc">Dýchá se ztěžka</span></td><td>80–90 %</td><td>165–185</td></tr>
+                <tr><td>5 – maximální<span class="zone-desc">Sprint naplno</span></td><td>90–100 %</td><td>185–206</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Americká kardiologická asociace doporučuje pro běžný pohyb
+            <strong>50–70 % maxima</strong> (střední zátěž) a pro náročný
+            <strong>70–85 %</strong> <a class="cite" href="#zdroj-2">[2]</a>.
+            Jednoduchý test: když při běhu ještě zvládnete mluvit celými větami,
+            jste nejspíš v zóně 2.
+          </p>
+        </article>
+
+        <!-- 6. Sport -->
+        <article id="sport" class="card article">
+          <h3><span class="chapter-number">6</span> Co dělá tep při sportu a po něm</h3>
+          <ul>
+            <li><strong>V klidu</strong> mají dospělí běžně 60–100 tepů za minutu
+              <a class="cite" href="#zdroj-3">[3]</a>, děti a dospívající podobně nebo víc
+              <a class="cite" href="#zdroj-5">[5]</a>. Trénovaní sportovci mívají méně –
+              jejich srdce přečerpá víc krve jedním stahem <a class="cite" href="#zdroj-3">[3]</a>.</li>
+            <li><strong>Při pohybu</strong> svaly potřebují víc kyslíku. Srdce proto bije
+              rychleji, aby jim ho krev přinesla víc (vzpomeňte si na minutový objem
+              z modulu <a href="srdce.html#tep">Srdce a oběh</a>).</li>
+            <li><strong>Po pohybu</strong> tep klesá – nejdřív rychle, pak pomaleji.
+              Čím je člověk trénovanější, tím rychleji se tep vrací do klidu.</li>
+          </ul>
+          <p>
+            Vyzkoušejte si to: změřte si tep v klidu, pak udělejte 20 dřepů a změřte ho
+            znovu. V grafu uvidíte, jak vyskočí a jak se pak vrací dolů.
+          </p>
+        </article>
+
+        <!-- 7. Omezení -->
+        <article id="omezeni" class="card article">
+          <h3><span class="chapter-number">7</span> Omezení měření</h3>
+          <ul>
+            <li><strong>Pohyb vadí světlu.</strong> Měření světlem (hodinky i kamera) je citlivé
+              na pohyb a na tlak na kůži <a class="cite" href="#zdroj-6">[6]</a>. Při běhu proto
+              hodinky občas chvíli „ujedou“. Hrudní pás je přesnější.</li>
+            <li><strong>Kamera potřebuje klid.</strong> Prst nesmí na kameru tlačit ani se hýbat.
+              Studené prsty mají méně krve a měří se hůř.</li>
+            <li><strong>Ťukání</strong> je jen tak přesné, jak přesně ťukáte.</li>
+            <li><strong>Zóny jsou odhad</strong>, protože maximální tep je odhad
+              (kapitola <a href="#max-tep">4</a>).</li>
+            <li>Tahle stránka je <strong>vzdělávací pomůcka, ne lékařský přístroj</strong>.
+              Když vám tep připadá divný nebo se při sportu necítíte dobře, přestaňte a řekněte
+              to dospělému nebo lékaři.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ SEKCE C: KVÍZ ============ -->
+    <section id="kviz" class="section" aria-labelledby="quiz-title">
+      <div class="container">
+        <h2 id="quiz-title">Kvíz: ověřte si, co víte</h2>
+        <p class="quiz-intro">
+          10 otázek o tom, jak se měří tep, jak hodinky posílají data a co jsou tepové zóny.
+          Po každé odpovědi uvidíte vysvětlení a odkaz na kapitolu teorie.
+        </p>
+
+        <!-- Otázky sem doplní quiz-page.js (otázky jsou v quiz-tep.js) -->
+        <ol id="quiz-list" class="quiz-list"></ol>
+
+        <div id="quiz-result" class="card quiz-result" hidden>
+          <h3 id="quiz-result-title" tabindex="-1">Výsledek: <span id="quiz-score"></span></h3>
+          <p id="quiz-score-text"></p>
+          <button type="button" id="quiz-restart" class="button quiz-restart">Zkusit znovu</button>
+        </div>
+
+        <noscript>
+          <p class="card">Kvíz potřebuje zapnutý JavaScript.</p>
+        </noscript>
+      </div>
+    </section>
+
+    <!-- ============ ZDROJE ============ -->
+    <section id="zdroje" class="section section-alt" aria-labelledby="sources-title">
+      <div class="container">
+        <h2 id="sources-title">Zdroje</h2>
+        <p class="small">Odkazy byly zkontrolovány 20. 12. 2026. Čísla v hranatých závorkách v textu odkazují na tento seznam.</p>
+
+        <h3 class="sources-group">Zdravotnické organizace</h3>
+        <ol class="sources">
+          <li id="zdroj-1">
+            National Heart, Lung, and Blood Institute (NHLBI): <a href="https://www.nhlbi.nih.gov/health/heart/heart-beats" target="_blank" rel="noopener">How the Heart Beats</a>.
+            <span class="source-note">Elektrický signál ze sinusového uzlu, měření tepu na zápěstí nebo krku (30 s × 2).</span>
+          </li>
+          <li id="zdroj-2">
+            American Heart Association: <a href="https://www.heart.org/en/healthy-living/fitness/fitness-basics/target-heart-rates" target="_blank" rel="noopener">Target Heart Rates Chart</a>.
+            <span class="source-note">Maximální tep asi 220 − věk, střední zátěž 50–70 %, náročná 70–85 % maxima.</span>
+          </li>
+          <li id="zdroj-3">
+            American Heart Association: <a href="https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse" target="_blank" rel="noopener">All About Heart Rate (Pulse)</a>.
+            <span class="source-note">Běžný klidový tep dospělých 60–100 tepů za minutu, nižší tep u sportovců.</span>
+          </li>
+        </ol>
+
+        <h3 class="sources-group">Odborné články</h3>
+        <ol class="sources" start="4">
+          <li id="zdroj-4">
+            Tanaka H., Monahan K. D., Seals D. R.: <a href="https://pubmed.ncbi.nlm.nih.gov/11153730/" target="_blank" rel="noopener">Age-predicted maximal heart rate revisited</a>.
+            Journal of the American College of Cardiology 37 (2001), s. 153–156.
+            <span class="source-note">Vzorec 208 − 0,7 × věk z 351 studií s 18 712 lidmi; odchylka jednotlivců kolem 10 tepů.</span>
+          </li>
+          <li id="zdroj-5">
+            Cleveland Clinic: <a href="https://health.clevelandclinic.org/pediatric-vital-signs/" target="_blank" rel="noopener">What You Need to Know About Infant and Children's Vital Signs</a>.
+            <span class="source-note">Běžný tep dětí a dospívajících podle věku.</span>
+          </li>
+          <li id="zdroj-6">
+            Allen J.: <a href="https://pubmed.ncbi.nlm.nih.gov/17322588/" target="_blank" rel="noopener">Photoplethysmography and its application in clinical physiological measurement</a>.
+            Physiological Measurement 28 (2007), R1–R39.
+            <span class="source-note">Princip fotopletysmografie: změny objemu krve mění, kolik světla tkáň pohltí; citlivost na pohyb.</span>
+          </li>
+        </ol>
+
+        <h3 class="sources-group">Technické dokumenty</h3>
+        <ol class="sources" start="7">
+          <li id="zdroj-7">
+            Bluetooth SIG: <a href="https://www.bluetooth.com/specifications/specs/heart-rate-service/" target="_blank" rel="noopener">Heart Rate Service</a>.
+            <span class="source-note">Standardní služba pro tep: zpráva Heart Rate Measurement, RR intervaly v 1/1024 s.</span>
+          </li>
+          <li id="zdroj-8">
+            MDN Web Docs: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API" target="_blank" rel="noopener">Web Bluetooth API</a>
+            a <a href="https://caniuse.com/web-bluetooth" target="_blank" rel="noopener">Can I use: Web Bluetooth</a>.
+            <span class="source-note">Bluetooth z webové stránky; funguje jen přes HTTPS, Safari na iPhonu ho nepodporuje.</span>
+          </li>
+          <li id="zdroj-9">
+            Garmin: <a href="https://www8.garmin.com/manuals-apac/webhelp/forerunner55/EN-SG/GUID-4DFB896E-9126-4839-A8C0-1F10053AAEF2-9583.html" target="_blank" rel="noopener">Forerunner 55 – About Heart Rate Zones</a>.
+            <span class="source-note">Pět zón jako procenta maximálního tepu, výchozí maximum 220 − věk.</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>Health &amp; Fitness Explorer</strong> · modul Měření tepu · ročníkový projekt · Vojta, Scio škola · 2026</p>
+      <p class="small">Aplikace slouží ke vzdělávání a nenahrazuje radu lékaře.</p>
+    </div>
+  </footer>
+
+  <!-- Nejdřív výpočty, potom práce se stránkou -->
+  <script src="tep.js"></script>
+  <script src="tep-page.js"></script>
+  <script src="quiz.js"></script>
+  <script src="quiz-tep.js"></script>
+  <script src="quiz-page.js"></script>
+</body>
+</html>

@@ -63,6 +63,11 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 // ---------- Stav ----------
 
 let bpm = PRESETS.find((p) => p.id === "rest").bpm;
+
+// Stránka Měření tepu sem odkazuje s naměřeným tepem v adrese
+// (srdce.html?bpm=85). Když je tam platný tep, začneme s ním.
+const bpmFromUrl = validateBpm(new URLSearchParams(location.search).get("bpm") ?? "");
+if (!bpmFromUrl.error) bpm = bpmFromUrl.value;
 let timeInCycle = 0; // sekundy od začátku aktuálního úderu
 let bloodDistance = 0; // kolik bodů obrázku už tečky krve ujely
 let playing = !reducedMotion;

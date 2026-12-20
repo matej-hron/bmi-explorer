@@ -28,12 +28,18 @@ const heartQuiz = vm.runInNewContext(
   [read("srdce.js"), read("quiz.js"), read("quiz-srdce.js")].join("\n") +
     `\n({ QUIZ_QUESTIONS, ${ENGINE}, getCardiacOutput, getPhaseDurations, formatNumber })`
 );
+const tepQuiz = vm.runInNewContext(
+  [read("tep.js"), read("quiz.js"), read("quiz-tep.js")].join("\n") +
+    `\n({ QUIZ_QUESTIONS, ${ENGINE}, estimateMaxHeartRate, estimateMaxHeartRateClassic,` +
+    ` parseHeartRateMeasurement, bpmFromTaps })`
+);
 const questions = quiz.QUIZ_QUESTIONS;
 
 // Sady otázek: pro každou stránku jedna.
 const QUESTION_SETS = [
   { name: "BMI", page: "index.html", questions: quiz.QUIZ_QUESTIONS },
   { name: "Srdce", page: "srdce.html", questions: heartQuiz.QUIZ_QUESTIONS },
+  { name: "Tep", page: "tep.html", questions: tepQuiz.QUIZ_QUESTIONS },
 ];
 
 // Jednoduchý "náhodný" generátor, který dává pokaždé stejná čísla.
@@ -136,4 +142,26 @@ test("hodnocení podle skóre", () => {
   assert.match(quiz.getScoreMessage(4, 10), /Dobrý začátek/);
   assert.match(quiz.getScoreMessage(3, 10), /zkuste to znovu/);
   assert.match(quiz.getScoreMessage(0, 10), /zkuste to znovu/);
+});
+
+// Početní otázky o tepu kontrolujeme proti funkcím z tep.js.
+const tepAnswer = (id) =>
+  tepQuiz.getCorrectOption(tepQuiz.QUIZ_QUESTIONS.find((x) => x.id === id)).text;
+
+test("tep: maximální tep 14letého podle 220 − věk souhlasí s výpočtem", () => {
+  assert.equal(tepAnswer("max-hr"), String(tepQuiz.estimateMaxHeartRateClassic(14)));
+  // a ve vysvětlení je správně i druhý vzorec
+  const q = tepQuiz.QUIZ_QUESTIONS.find((x) => x.id === "max-hr");
+  assert.ok(q.explanation.includes(String(tepQuiz.estimateMaxHeartRate(14))));
+});
+
+test("tep: zpráva z hodinek [0, 95] je opravdu tep 95", () => {
+  const bpm = tepQuiz.parseHeartRateMeasurement([0, 95]).bpm;
+  assert.ok(tepAnswer("bytes").startsWith(String(bpm)));
+});
+
+test("tep: údery po 0,75 s a 38 úderů za 30 s", () => {
+  const taps = [0, 0.75, 1.5, 2.25, 3, 3.75];
+  assert.ok(tepAnswer("interval").startsWith(String(tepQuiz.bpmFromTaps(taps))));
+  assert.ok(tepAnswer("count-30").startsWith(String(38 * 2)));
 });

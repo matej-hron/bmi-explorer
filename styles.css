@@ -1663,3 +1663,504 @@ code {
     font-size: 14px;
   }
 }
+
+/* ===================================================================
+   MODUL MĚŘENÍ TEPU (tep.html)
+   =================================================================== */
+
+/* Dva sloupce: vlevo čím měřit, vpravo tep právě teď (na telefonu pod sebou) */
+.hr-layout {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 860px) {
+  .hr-layout {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* Výběr způsobu měření */
+.source-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 559px) {
+  .source-picker {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.source-button {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 10px 6px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.source-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.source-icon {
+  margin-right: 2px;
+}
+
+.source-panel h3 {
+  margin-top: 0;
+}
+
+.hr-steps {
+  padding-left: 1.3em;
+}
+
+.hr-steps li {
+  margin-bottom: 6px;
+}
+
+.source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+
+.source-actions .button {
+  width: auto;
+}
+
+.source-status {
+  min-height: 1.5em;
+  font-weight: 600;
+  color: var(--accent-dark);
+  margin: 6px 0;
+}
+
+.note-warning {
+  color: var(--error);
+}
+
+/* Kamera: malý náhled a křivka pulsu */
+.ppg-box {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 12px 0;
+}
+
+.cam-video {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #000;
+  flex-shrink: 0;
+}
+
+.ppg-chart-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.ppg-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 0 0 4px;
+}
+
+.ppg-canvas {
+  display: block;
+  width: 100%;
+  height: 90px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+/* Velké tlačítko na ťukání */
+.tap-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: min(220px, 100%);
+  aspect-ratio: 1;
+  margin: 16px auto 8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blood-red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation; /* žádné zvětšování dvojím ťuknutím */
+  -webkit-user-select: none;
+  user-select: none;
+  box-shadow: 0 8px 20px rgba(210, 63, 63, 0.35);
+}
+
+.tap-button span:first-child {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.tap-button.is-tapped {
+  animation: tap-flash 0.25s ease-out;
+}
+
+@keyframes tap-flash {
+  from {
+    transform: scale(0.92);
+    filter: brightness(1.25);
+  }
+  to {
+    transform: scale(1);
+    filter: none;
+  }
+}
+
+/* Tep právě teď */
+.hr-now {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0 10px;
+}
+
+.hr-heart {
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--blood-red);
+  display: inline-block;
+}
+
+/* Srdíčko tluče: délku úderu nastaví tep-page.js podle tepu */
+.hr-heart.is-beating {
+  animation: heartbeat 0.85s ease-out infinite;
+}
+
+@keyframes heartbeat {
+  0% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.25);
+  }
+  35% {
+    transform: scale(1);
+  }
+}
+
+.hr-value {
+  font-size: clamp(3rem, 12vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.2ch;
+}
+
+.hr-value.is-stale {
+  color: var(--muted);
+}
+
+.hr-zone {
+  border-left: 6px solid transparent;
+  padding: 4px 0 4px 10px;
+  margin: 0 0 14px;
+  min-height: 3em;
+  font-weight: 600;
+}
+
+/* Pruh s pěti zónami */
+.zone-bar {
+  position: relative;
+  margin-bottom: 4px;
+}
+
+.zone-bar-segments {
+  display: flex;
+  height: 30px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.zone-segment {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.45;
+  transition: opacity 0.2s;
+}
+
+.zone-segment.is-active {
+  opacity: 1;
+}
+
+.zone-marker {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--text);
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px #fff;
+  transition: left 0.4s;
+}
+
+.zone-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 16px;
+}
+
+.age-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+}
+
+.age-row .field {
+  margin-bottom: 6px;
+}
+
+.select {
+  width: 100%;
+  font: inherit;
+  padding: 12px 10px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Záznam měření */
+.record-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.record-head h3 {
+  margin: 0;
+}
+
+.record-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.record-actions .button {
+  width: auto;
+}
+
+.hr-chart {
+  display: block;
+  width: 100%;
+  height: 240px;
+}
+
+.chart-empty {
+  text-align: center;
+  margin-top: -140px;
+  margin-bottom: 120px;
+}
+
+.chart-empty[hidden] {
+  display: none;
+}
+
+.hr-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+
+@media (max-width: 559px) {
+  .hr-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.hr-stats div {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.hr-stats dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.hr-stats dd {
+  margin: 2px 0 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.zones-title {
+  margin: 8px 0;
+}
+
+.zone-times {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.zone-times li {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) 1fr 3.2rem;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.zone-time-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zone-time-bar {
+  height: 12px;
+  background: var(--bg);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.zone-time-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.3s;
+}
+
+.zone-time-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* Teorie: vzorec jako text, bajty zprávy, tabulka zón */
+.formula-text {
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+
+.formula-text p {
+  margin: 0;
+}
+
+.formula-example {
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.bytes {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.byte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 90px;
+  padding: 10px 12px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.byte-hr {
+  border-color: var(--blood-red);
+  background: var(--red-soft);
+}
+
+.byte-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.byte-name {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.zones-table td:first-child {
+  white-space: normal;
+}
+
+.zones-table td {
+  vertical-align: top;
+}
+
+.zones-table td:nth-child(n + 2) {
+  white-space: nowrap;
+}
+
+.zone-desc {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.zone-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hr-heart.is-beating,
+  .tap-button.is-tapped {
+    animation: none;
+  }
+
+  .zone-marker,
+  .zone-segment,
+  .zone-time-bar span {
+    transition: none;
+  }
+}
