@@ -1752,6 +1752,33 @@ code {
   color: var(--error);
 }
 
+/* Kamera: rada pro telefony s bleskem dál od kamery a výběr kamery */
+.camera-tip {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 10px 0;
+  font-size: 0.93rem;
+}
+
+.camera-tip-title {
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.camera-tip ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.camera-tip li {
+  margin-bottom: 4px;
+}
+
+.camera-choice {
+  margin: 8px 0;
+}
+
 /* Kamera: malý náhled a křivka pulsu */
 .ppg-box {
   display: flex;

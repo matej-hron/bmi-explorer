@@ -471,12 +471,15 @@ const cam = {
   box: $("ppg-box"),
   video: $("cam-video"),
   canvas: $("ppg-canvas"),
+  choice: $("cam-choice"),
+  select: $("cam-select"),
   stream: null,
   running: false,
   buffer: [], // { t, red, green } za posledních několik sekund
   lastEstimate: 0,
   lastReading: 0,
   torch: false,
+  loop: 0, // číslo smyčky snímků – po přepnutí kamery běží jen ta nejnovější
 };
 
 // Malé plátno, na které zmenšíme snímek z kamery a spočítáme průměrnou barvu.
@@ -492,7 +495,11 @@ function camStatus(text) {
   cam.status.textContent = text;
 }
 
-async function startCamera() {
+/**
+ * Zapne kameru. deviceId = která kamera (když ji uživatel vybral v nabídce);
+ * bez něj si prohlížeč vybere zadní kameru sám.
+ */
+async function startCamera(deviceId) {
   if (!navigator.mediaDevices?.getUserMedia) {
     camStatus("Tento prohlížeč neumí kameru. Zkuste Chrome.");
     return;
@@ -501,7 +508,7 @@ async function startCamera() {
     camStatus("Zapínám kameru…");
     cam.stream = await navigator.mediaDevices.getUserMedia({
       video: {
-        facingMode: { ideal: "environment" }, // zadní kamera
+        ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: "environment" } }),
         width: { ideal: 320 },
         height: { ideal: 240 },
         frameRate: { ideal: 30 },
@@ -537,10 +544,50 @@ async function startCamera() {
   cam.box.hidden = false;
   cam.start.hidden = true;
   cam.stop.hidden = false;
-  camStatus(cam.torch ? "Přiložte prst na kameru a blesk." : "Blesk se nepodařilo zapnout. Přiložte prst na kameru a měřte u světla.");
+  camStatus(
+    cam.torch
+      ? "Přiložte prst na kameru a blesk."
+      : "U této kamery se blesk nezapnul. Zkuste jinou kameru, nebo měřte s lampou za prstem."
+  );
   keepScreenOn(true);
-  nextFrame();
+  listCameras(track);
+  cam.loop += 1;
+  nextFrame(cam.loop);
 }
+
+/**
+ * Nabídka zadních kamer. Telefony jich mívají víc (hlavní, širokoúhlá,
+ * teleobjektiv) a blesk obvykle umí zapnout jen ta hlavní. Názvy kamer
+ * prohlížeč prozradí až po povolení kamery, proto seznam děláme až teď.
+ */
+async function listCameras(track) {
+  let cameras = [];
+  try {
+    cameras = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+  } catch {
+    return;
+  }
+  const back = cameras.filter((d) => /back|rear|environment|zadn/i.test(d.label));
+  const list = back.length > 0 ? back : cameras;
+  cam.choice.hidden = list.length < 2;
+  const current = track.getSettings?.().deviceId;
+  cam.select.replaceChildren(
+    ...list.map((device, i) => {
+      const option = document.createElement("option");
+      option.value = device.deviceId;
+      option.textContent = `Kamera ${i + 1}${device.label ? ` (${device.label})` : ""}`;
+      option.selected = device.deviceId === current;
+      return option;
+    })
+  );
+}
+
+/** Uživatel vybral jinou kameru: vypneme tu starou a zapneme novou. */
+cam.select.addEventListener("change", () => {
+  cam.running = false;
+  cam.stream?.getTracks().forEach((track) => track.stop());
+  startCamera(cam.select.value);
+});
 
 function stopCamera() {
   cam.running = false;
@@ -550,16 +597,18 @@ function stopCamera() {
   cam.box.hidden = true;
   cam.start.hidden = false;
   cam.stop.hidden = true;
+  cam.choice.hidden = true;
   keepScreenOn(false);
 }
 
 /** Počkáme na další snímek z kamery (když to prohlížeč umí, přesně na snímek). */
-function nextFrame() {
-  if (!cam.running) return;
+function nextFrame(loop) {
+  if (!cam.running || loop !== cam.loop) return; // stará smyčka skončí
+  const next = () => onFrame(loop);
   if (cam.video.requestVideoFrameCallback) {
-    cam.video.requestVideoFrameCallback(onFrame);
+    cam.video.requestVideoFrameCallback(next);
   } else {
-    requestAnimationFrame(onFrame);
+    requestAnimationFrame(next);
   }
 }
 
@@ -567,8 +616,8 @@ function nextFrame() {
  * Jeden snímek z kamery: zmenšíme ho, spočítáme průměrnou červenou
  * a zelenou barvu a přidáme je do signálu.
  */
-function onFrame() {
-  if (!cam.running) return;
+function onFrame(loop) {
+  if (!cam.running || loop !== cam.loop) return;
   const now = performance.now() / 1000;
 
   frameCtx.drawImage(cam.video, 0, 0, frameCanvas.width, frameCanvas.height);
@@ -601,7 +650,7 @@ function onFrame() {
       estimateFromCamera(now);
     }
   }
-  nextFrame();
+  nextFrame(loop);
 }
 
 /**
@@ -666,7 +715,7 @@ function drawPpg(result) {
   }
 }
 
-cam.start.addEventListener("click", startCamera);
+cam.start.addEventListener("click", () => startCamera());
 cam.stop.addEventListener("click", stopCamera);
 stoppers.camera = stopCamera;
 
