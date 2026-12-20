@@ -1766,9 +1766,14 @@ code {
   margin: 0 0 4px;
 }
 
-.camera-tip ul {
+.camera-tip ul,
+.camera-tip ol {
   margin: 0;
   padding-left: 1.2em;
+}
+
+.camera-tip .small {
+  margin: 6px 0 0;
 }
 
 .camera-tip li {
